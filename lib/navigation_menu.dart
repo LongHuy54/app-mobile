@@ -1,0 +1,103 @@
+
+import 'package:app_t_shop/features/personalization/screens/settings/settings.dart';
+import 'package:app_t_shop/features/shop/controllers/notification_controller.dart';
+import 'package:app_t_shop/features/shop/screens/home/home.dart';
+import 'package:app_t_shop/features/shop/screens/notification/notification_screen.dart';
+import 'package:app_t_shop/features/shop/screens/store/store.dart';
+import 'package:app_t_shop/features/shop/screens/wishlist/wishlist.dart';
+import 'package:app_t_shop/utils/constants/colors.dart';
+import 'package:app_t_shop/utils/helpers/helper_functions.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
+
+class NavigationMenuScreen extends StatelessWidget {
+  const NavigationMenuScreen({super.key,this.selectedIndex = 0, });
+  final int selectedIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.put(NavigationController());
+
+    // Đặt selectedIndex ban đầu nếu truyền vào
+    controller.selectedIndex.value = selectedIndex;
+
+    final darkMode = THelperFunctions.isDarkMode(context);
+    return Scaffold(
+      bottomNavigationBar: Obx(
+            () => NavigationBar(
+          height: 80,
+          elevation: 0,
+          selectedIndex: controller.selectedIndex.value,
+          onDestinationSelected: (index) => controller.selectedIndex.value = index,
+          backgroundColor: darkMode ? TColors.black : TColors.white,
+          indicatorColor: darkMode ? TColors.white.withOpacity(0.1) : TColors.colorApp.withOpacity(0.5),
+          destinations: [
+            const NavigationDestination(icon: Icon(Iconsax.home), label: 'Trang chủ'),
+            const NavigationDestination(icon: Icon(Iconsax.shop), label: 'Cửa hàng'),
+            NavigationDestination(
+              icon: Stack(
+                children: [
+                  const Icon(Iconsax.notification),
+                  Obx(() {
+                    final notificationController = Get.find<NotificationController>();
+                    if (notificationController.unreadCount.value > 0) {
+                      return Positioned(
+                        right: 0,
+                        top: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: TColors.colorApp,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            notificationController.unreadCount.value > 99 
+                                ? '99+' 
+                                : notificationController.unreadCount.value.toString(),
+                            style: const TextStyle(
+                              color: TColors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  }),
+                ],
+              ),
+              label: 'Thông báo',
+            ),
+            const NavigationDestination(icon: Icon(Iconsax.heart), label: 'Yêu thích'),
+            const NavigationDestination(icon: Icon(Iconsax.user), label: 'Tài khoản'),
+          ],
+        ),
+      ),
+      body: Obx(() => controller.screens[controller.selectedIndex.value]),
+    );
+  }
+}
+
+
+class NavigationController extends GetxController {
+  final Rx<int> selectedIndex = 0.obs;
+
+  final screens = [
+    const HomeScreen(),
+    const StoreScreen(),
+    const NotificationScreen(),
+    const FavouriteScreen(),
+    const SettingScreen()
+  ];
+
+  void navigateToSetting() {
+    selectedIndex.value;
+  }
+}
